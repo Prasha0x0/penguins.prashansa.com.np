@@ -264,17 +264,18 @@ if (parts.includes('lighthouse')) {
             }
             if (route === '/lab/' && preset === 'mobile') {
               await page.setViewportSize(presets.mobile);
-              const firstPreset = page.locator('.presets button').first();
-              await firstPreset.waitFor();
-              const { presetsVisible, presetsFirst } = await page.evaluate(() => {
+              await page.locator('#bill_length_mm').waitFor();
+              const layout = await page.evaluate(() => {
                 const presets = document.querySelector('.presets').getBoundingClientRect();
                 const specimen = document.querySelector('.paired-stage').getBoundingClientRect();
+                const firstSlider = document.querySelector('#bill_length_mm').getBoundingClientRect();
                 return {
-                  presetsVisible: presets.top >= 0 && presets.bottom <= innerHeight,
-                  presetsFirst: presets.bottom <= specimen.top,
+                  drawingsVisible: specimen.top >= 0 && specimen.bottom <= innerHeight,
+                  firstSliderVisible: firstSlider.top >= specimen.bottom && firstSlider.bottom <= innerHeight,
+                  presetsFollow: presets.top >= firstSlider.bottom,
                 };
               });
-              assert.deepEqual({ presetsVisible, presetsFirst }, { presetsVisible: true, presetsFirst: true });
+              assert.deepEqual(layout, { drawingsVisible: true, firstSliderVisible: true, presetsFollow: true });
             }
             const plain = await browser.newContext({ javaScriptEnabled: false });
             try {

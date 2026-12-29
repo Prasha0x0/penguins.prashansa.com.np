@@ -13,7 +13,7 @@ Across 342 measured Palmer penguins, longer bills tend to be shallower. Within e
 
 I calculated Pearson’s correlation, which measures how closely the points follow a straight line, and fitted depth against length by least squares. For each interval I resampled whole birds with replacement 4,000 times, within the group shown. The middle 95% of estimates gives the interval. These intervals treat birds as independent. They describe uncertainty for each fit separately.
 
-I checked every pair of measurements. The sign also reverses for bill depth against flipper length and bill depth against mass. Bill length against flipper length, bill length against mass, and flipper length against mass keep their direction. A reversal here means that all three within-species slopes point the other way from the pooled slope. [All six pairs and their intervals](results/simpson.json)
+I fitted lines for all six pairs of measurements. The sign also reverses for bill depth against flipper length and bill depth against mass. Bill length against flipper length, bill length against mass, and flipper length against mass keep their direction. A reversal here means that all three within-species slopes point the other way from the pooled slope. [All six pairs and their intervals](results/simpson.json)
 
 ## Run the analysis
 
@@ -81,7 +81,7 @@ The [bird records](results/lab.json) include local row IDs, species means, slide
 
 For the distance warning, I subtract the reference mean and divide by the reference standard deviation on each axis. I take the Euclidean distance to the nearest measured bird. A point beyond the 95th percentile of the birds’ own nearest-neighbour distances is unusually far away. Each bird is excluded from its own reference distance. This describes the sample and does not establish what shapes are biologically possible.
 
-For the three difficult presets, I chose the birds with the closest neighbour of another species in that same space. All three birds were in the training split. I chose the presets from the full set of measured birds to illustrate overlap. That choice had no effect on which birds went into training or how the model was fitted. The [TypeScript prediction function](src/penguins/tree.ts) returns the path, leaf, species and counts. The parity test compares it with scikit-learn on 1,000 seeded slider settings.
+For the three difficult presets, I use the birds with the closest neighbour of another species in that same space. The preset calculation searches the full set of measured birds, separately from the training split and model fit. All three presets were in the training split. The [TypeScript prediction function](src/penguins/tree.ts) returns the path, leaf, species and counts. The parity test compares it with scikit-learn on 1,000 seeded slider settings.
 
 ## Data and licence
 

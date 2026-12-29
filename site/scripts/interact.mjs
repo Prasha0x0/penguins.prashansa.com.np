@@ -38,6 +38,83 @@ async function assertSelection(page, values) {
   return expected.species;
 }
 
+async function assertReversal(page) {
+  const slider = page.locator("#grouping");
+  await page.locator(".cloud").scrollIntoViewIfNeeded();
+  await slider.waitFor();
+  await slider.focus();
+  await page.keyboard.press("Home");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("PageUp");
+  assert.equal(await slider.inputValue(), "30");
+  assert.equal(await slider.getAttribute("aria-valuetext"), "30 percent. One pooled fit");
+  assert.ok(await page.locator("[data-axes]").isVisible());
+  assert.ok(await page.locator(".pooled").isVisible());
+
+  // Sweep the range, including both sides of the view change.
+  const snapshots = await slider.evaluate((input) => {
+    const svg = document.querySelector(".scatter");
+    const visible = (el) => !!el && getComputedStyle(el).display !== "none" &&
+      Number(getComputedStyle(el).opacity) > 0;
+    const visibleCount = (selector) => [...svg.querySelectorAll(selector)].filter(visible).length;
+    return Array.from({ length: 101 }, (_, value) => {
+      input.value = String(value);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      return {
+        pooledAxes: visible(svg.querySelector("[data-axes]")),
+        pooledLine: visible(svg.querySelector(".pooled")),
+        panels: visibleCount("[data-facet]"),
+        speciesLines: visibleCount(".fit"),
+        description: svg.querySelector("desc").textContent,
+        status: document.querySelector("#fit-status").textContent,
+        point: svg.querySelector(".dot").getAttribute("transform"),
+      };
+    });
+  });
+  const pooledStatus = fits.pooled.n + " birds · pooled correlation " +
+    fits.pooled.r.toFixed(3).replace("-", "−");
+  const speciesStatus = Object.entries(fits.species)
+    .map(([name, fit]) => (name === "Adelie" ? "Adélie" : name) + " " + fit.r.toFixed(3))
+    .join(" · ");
+  for (const [value, state] of snapshots.entries()) {
+    const separate = value >= 50;
+    assert.equal(state.pooledAxes, !separate, String(value));
+    assert.equal(state.pooledLine, !separate, String(value));
+    assert.equal(state.panels, separate ? 3 : 0, String(value));
+    assert.equal(state.speciesLines, separate ? 3 : 0, String(value));
+    assert.equal(state.point, snapshots[separate ? 100 : 0].point, String(value));
+    assert.equal(state.status, separate ? speciesStatus : pooledStatus);
+    assert.ok(state.description.includes(state.status));
+    assert.equal(state.description.includes("Margin bars"), !separate);
+    assert.match(state.description, separate ? /Gentoo line rises/ : /dashed line falls/);
+  }
+
+  await slider.press("End");
+  assert.equal(await slider.getAttribute("aria-valuetext"), "Separate species fits");
+  for (const facet of await page.locator("[data-facet]").all()) {
+    const name = await facet.getAttribute("data-facet");
+    const group = page.locator('[data-group="' + name + '"]');
+    assert.equal(await facet.locator(".facet-x-title").textContent(), "Bill length (mm)");
+    assert.equal(await facet.locator(".facet-y-title").textContent(), "Bill depth (mm)");
+    const axes = await facet.locator("path").getAttribute("d");
+    const [left, top, bottom, right] = axes.match(/-?[0-9.]+/g).map(Number);
+    const tick = async (selector) => Number(await facet.locator(selector).textContent());
+    const lo = await tick(".facet-lo"), hi = await tick(".facet-hi");
+    const min = await tick(".facet-bottom"), max = await tick(".facet-depth");
+    const x = (length) => left + (length - lo) / (hi - lo) * (right - left);
+    const y = (depth) => bottom - (depth - min) / (max - min) * (bottom - top);
+    const d = await group.locator(".fit").getAttribute("d");
+    const expected = fits.species[name].x_range.flatMap((length) =>
+      [x(length), y(fits.species[name].intercept + fits.species[name].slope * length)]);
+    assert.deepEqual(d.match(/-?[0-9.]+/g).map(Number), expected.map((p) => Number(p.toFixed(2))));
+    const marks = await group.locator(".dot").evaluateAll((dots) => dots.map((dot) =>
+      [Number(dot.dataset.length), Number(dot.dataset.depth), dot.getAttribute("transform")]));
+    for (const [length, depth, transform] of marks) {
+      assert.equal(transform, "translate(" + x(length).toFixed(2) + " " + y(depth).toFixed(2) + ")");
+    }
+  }
+  await slider.press("Home");
+}
+
 await withBrowser(
   async (origin, browser) => {
     const page = await browser.newPage({ reducedMotion: "reduce" });
@@ -54,24 +131,8 @@ await withBrowser(
     const paused = await page.locator("#film-time").inputValue();
     await page.waitForTimeout(150);
     assert.equal(await page.locator("#film-time").inputValue(), paused);
+    await assertReversal(page);
     const slider = page.locator("#grouping");
-    await page.locator(".cloud").scrollIntoViewIfNeeded();
-    await slider.waitFor();
-    await slider.focus();
-    await page.keyboard.press("End");
-    assert.equal(
-      await slider.getAttribute("aria-valuetext"),
-      "Separate species fits",
-    );
-    for (const group of await page.locator("[data-group]").all()) {
-      const d = await group.locator(".fit").getAttribute("d"),
-        [x0, y0, x1, y1] = d.match(/-?[0-9.]+/g).map(Number);
-      assert.ok(x1 > x0 && y1 < y0);
-    }
-    await page.keyboard.press("Home");
-    const pooled = await page.locator(".pooled").getAttribute("d");
-    const [x0, y0, x1, y1] = pooled.match(/-?[0-9.]+/g).map(Number);
-    assert.ok(x1 > x0 && y1 > y0);
     const r = await slider.boundingBox();
     await page.mouse.move(r.x + 5, r.y + r.height / 2);
     await page.mouse.down();
@@ -118,8 +179,14 @@ await withBrowser(
       await page.locator("#fit-status").innerText(),
       new RegExp(fits.species.Adelie.r.toFixed(3)),
     );
+    await slider.press("End");
+    assert.equal(await page.locator("#fit-status").innerText(), "Adélie " + fits.species.Adelie.r.toFixed(3));
+    assert.ok(await page.locator('[data-facet="Gentoo"]').isHidden());
+    assert.doesNotMatch(await page.locator("#scatter-desc").textContent(), /Gentoo/);
     await boxes.first().uncheck();
-    assert.equal(await page.locator(".pooled").getAttribute("d"), "");
+    assert.ok(await page.locator(".pooled").isHidden());
+    assert.ok(await page.locator("[data-axes]").isVisible());
+    assert.match(await page.locator("#scatter-desc").textContent(), /No birds are selected/);
     await page.getByText("Read the fitted values", { exact: true }).click();
     await page.getByRole("link", { name: "Read the bird measurements" }).click();
     await page.waitForURL("**/lab/#measurements-table");
@@ -238,9 +305,34 @@ await withBrowser(
     const next = [Number((maxima[0] - 0.1).toFixed(1)), ...maxima.slice(1)];
     await assertSelection(fallback, next);
     await noGL.close();
+
+    const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+    await phone.goto(origin + "/");
+    await assertReversal(phone);
+    await phone.goto(origin + "/lab/");
+    await phone.locator('.instruments fieldset:not([disabled])').waitFor();
+    const drawing = await phone.locator(".paired-stage").boundingBox();
+    const firstSlider = await phone.locator("#bill_length_mm").boundingBox();
+    assert.ok(drawing.y >= 0 && drawing.y + drawing.height < firstSlider.y);
+    assert.ok(firstSlider.y + firstSlider.height <= 844, "The first measurement is below the phone viewport");
+    await phone.close();
+
+    const staticPage = await browser.newPage({ javaScriptEnabled: false });
+    await staticPage.goto(origin + "/#story");
+    assert.ok(await staticPage.locator("#grouping").isHidden());
+    assert.ok(await staticPage.locator(".filters").isHidden());
+    const story = await staticPage.locator("#story > .spread").first().innerText();
+    assert.match(story, /falling line/);
+    assert.match(story, /Within each species, the line rises/);
+    assert.doesNotMatch(story, /drag|choose which birds/i);
+    await staticPage.getByText("Read the fitted values", { exact: true }).press("Enter");
+    assert.ok(await staticPage.locator("#fitted-values table").isVisible());
+    await staticPage.goto(origin + "/paper/");
+    assert.ok(await staticPage.getByText(/4 models tied. Each identified 254 of 256 birds correctly/).isVisible());
+    await staticPage.close();
     assert.deepEqual(errors, []);
     console.log(
-      "Species filters, six keyboard presets, tree paths, moving point, distance warning and Back restoration passed.",
+      "Chart scales, fits and descriptions passed at all slider values on desktop and phone. No-script evidence, species filters, keyboard presets, lab layout, tree paths and Back restoration passed.",
     );
   },
   ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],

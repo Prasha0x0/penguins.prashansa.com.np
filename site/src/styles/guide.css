@@ -107,6 +107,9 @@ legend {
   align-items: center;
   margin-bottom: 8px;
 }
+.filters[hidden] {
+  display: none;
+}
 .filters label {
   display: inline-flex;
   align-items: center;
@@ -248,7 +251,7 @@ td small,
 }
 .lab-grid {
   align-items: start;
-  grid-template-areas: "specimens presets" "specimens measurements";
+  grid-template-areas: "specimens measurements" "specimens presets";
   row-gap: 0;
   margin-bottom: 4rem;
 }
@@ -331,7 +334,7 @@ td small,
     grid-template-columns: 1fr;
   }
   .lab-grid {
-    grid-template-areas: "presets" "specimens" "measurements";
+    grid-template-areas: "specimens" "measurements" "presets";
     row-gap: 1rem;
   }
   .filters {
@@ -350,6 +353,18 @@ td small,
   }
   .specimens {
     margin-inline: -12px;
+  }
+  .lab .section-head {
+    margin-bottom: 1rem;
+  }
+  .lab .compare-table {
+    margin-top: 0.5rem;
+  }
+  .lab .instruments fieldset {
+    margin-top: 0;
+  }
+  .lab .slider input {
+    min-height: 44px;
   }
   .specimen {
     max-width: 370px;
@@ -474,12 +489,15 @@ td small,
 .reversal-scale input{width:100%;min-height:44px;accent-color:var(--accent)}
 .facet-axis{fill:none;stroke:var(--line)}
 .facet-name{font:bold 15px var(--font);fill:currentColor}
-.cloud:has(.reversal:not([hidden])) .dot{fill:color-mix(in srgb,var(--ink),currentColor var(--separation,0%))}
+.cloud[data-fit-view="pooled"] .dot{fill:var(--ink)}
+.reversal p{font-size:.9rem;margin:.25rem 0 0}
 @media(max-width:600px){
  .reversal-scale{gap:.5rem;font-size:.78rem}
- .cloud:has(.reversal) .scatter{font-size:20px;max-height:none}
- .facet-name{font-size:22px}
+ .cloud:has(.reversal) .scatter{max-height:none}
 }
+.scatter.scatter-narrow{font-size:20px;max-height:none}
+.scatter-narrow [data-axes] g text{font-size:15px}
+.scatter-narrow .facet-name{font-size:22px}
 .paired-stage{position:relative;aspect-ratio:72 / 41;border-bottom:1px solid var(--line);background:linear-gradient(170deg,light-dark(#dce6e8,#273c48),light-dark(#edf0e9,#50616a))}
 .paired-stage :is(img,canvas,svg){position:absolute;inset:0;width:100%;height:100%;object-fit:contain;aspect-ratio:auto}
 .paired-stage [hidden]{display:none!important}
