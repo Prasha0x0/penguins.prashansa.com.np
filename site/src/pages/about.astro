@@ -3,7 +3,23 @@ import Base from '../layouts/Base.astro';
 import data from '../data/data.json';
 import config from '../../site.config.mjs';
 ---
-<Base title="About the field guide"><article class="spread paper"><p class="atlas-label">Field guide / Data notes</p><h1>About the field guide</h1><p class="intro">I’m Prashansa Tuladhar. Here I use penguin measurements to ask how much an answer depends on which birds I compare.</p>
-<h2>Where the birds came from</h2><p>Gorman, Williams and Fraser describe the field study in <a href="https://doi.org/10.1371/journal.pone.0090081">PLOS ONE</a>. The records come from the Palmer Archipelago in the seasons {data.reference_years.join(', ')}. Horst, Hill and Gorman distributed them in <a href="https://doi.org/10.5281/zenodo.3960218">palmerpenguins</a>.</p><p>I aligned the size table with the package CSV within species. The species order and column names differ. The package adds the year and uses different codes for sex. After aligning the rows and normalizing those codes, the shared fields agree for all {data.rows} records. The old word “culmen” refers to the upper ridge of the bill.</p>
+<Base title="About the field guide"><article class="spread paper about"><p class="atlas-label">Field guide / Data notes</p><h1>About the field guide</h1><p class="intro">I’m Prashansa Tuladhar. Here I use penguin measurements to ask how much an answer depends on which birds I compare.</p>
+<div class="about-provenance"><div><h2>Where the birds came from</h2><p>Gorman, Williams and Fraser describe the field study in <a href="https://doi.org/10.1371/journal.pone.0090081">PLOS ONE</a>. The records come from the Palmer Archipelago in the seasons {data.reference_years.join(', ')}. Horst, Hill and Gorman distributed them in <a href="https://doi.org/10.5281/zenodo.3960218">palmerpenguins</a>.</p><p>I aligned the size table with the package CSV within species. The species order and column names differ. The package adds the year and uses different codes for sex. After aligning the rows and normalizing those codes, the shared fields agree for all {data.rows} records. The old word “culmen” refers to the upper ridge of the bill.</p></div>
+<figure class="bill-plate">
+  <svg viewBox="0 0 360 230" role="img" aria-labelledby="bill-plate-title bill-plate-description">
+    <title id="bill-plate-title">How a penguin bill is measured</title>
+    <desc id="bill-plate-description">A side view of a penguin head. Bill length follows the upper ridge from its base to the tip. Bill depth spans the upper and lower edges near the base.</desc>
+    <path class="bill-plate-head" d="M27 218c24-20 31-38 33-63-3-48 2-81 32-102 34-24 80-14 97 15 10 18 8 36 15 51l-5 28c-13 11-19 31-15 53l4 18Z"/>
+    <path class="bill-plate-plumage" d="M116 218c12-15 16-30 24-44 14-24 31-26 59-27-13 11-19 31-15 53l4 18Z"/>
+    <circle class="bill-plate-eye-ring" cx="167" cy="105" r="7"/>
+    <circle class="bill-plate-head" cx="167" cy="105" r="4"/>
+    <path class="bill-plate-bill" d="M204 119c38-6 72 2 104 15-21 17-76 23-109 13Z"/>
+    <path class="bill-plate-seam" d="M202 133c37 8 70 7 104 1"/>
+    <path class="bill-plate-guides" d="M204 119V91m104 43V91m-104 5h104m-104-5v10m104-10v10M220 117h22m-22 34h22m-5-34v34m-5-34h10m-10 34h10m2 12 13 17h13"/>
+    <text x="256" y="83" text-anchor="middle">Bill length</text>
+    <text x="266" y="199" text-anchor="middle">Bill depth</text>
+  </svg>
+  <figcaption>Bill measurements in profile. The upper ridge is the culmen.</figcaption>
+</figure></div>
 <h2>What the film measures</h2><p>In the opening colony, I use bill length and depth to place each measured bird on the ice. The track follows the fitted line through all the birds. The birds in close view have their own measured proportions. From above, longer bills lie farther right and deeper bills farther up. When the groups separate, each gets its own origin on the ice. The three paths follow the fits for their species. In the lab I use all four measurements to find the nearest observed bird and draw the pair at the same scale. I illustrated the landscape and plumage.</p>
 <h2>Use the measurements</h2><p>The observations are <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. The project code is MIT. The <a href={config.links.Data}>data directory</a> includes the source files and their checksums. Open the <a href={config.links.Notebook}>notebook</a> to reproduce the fits.</p></article></Base>

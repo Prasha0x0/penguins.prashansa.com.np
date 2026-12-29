@@ -147,7 +147,7 @@ if (parts.includes('lighthouse')) {
                     fits: copy.top >= bounds('.mast').bottom - 1 && copy.bottom <= controls.top + 1,
                     targets: [
                       ...document.querySelectorAll('.transport :is(button,input,a,summary)'),
-                    ].every((el) => {
+                    ].filter((el) => !el.closest('[hidden]')).every((el) => {
                       const r = el.getBoundingClientRect();
                       return r.width >= 44 && r.height >= 44;
                     }),
@@ -282,8 +282,9 @@ if (parts.includes('lighthouse')) {
               await p.goto(origin + route);
               assert.ok(await p.locator('main h1').textContent());
               if (route === '/') {
-                assert.ok(await p.locator('[data-play]').isDisabled());
-                assert.ok(await p.locator('#film-time').isDisabled());
+                assert.ok(await p.getByText('Opening still', { exact: true }).isVisible());
+                assert.ok(await p.locator('[data-play]').isHidden());
+                assert.ok(await p.locator('#film-time').isHidden());
                 assert.ok(await p.locator('.filters input').first().isDisabled());
                 await p.locator('.transcript summary').focus();
                 await p.keyboard.press('Enter');

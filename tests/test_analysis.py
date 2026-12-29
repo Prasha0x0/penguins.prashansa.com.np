@@ -88,6 +88,7 @@ def test_reference_geometry():
     distances[species[:, None] == species] = np.inf
     expected = birds.id.iloc[np.argsort(distances.min(axis=1), kind="stable")[:3]].tolist()
     assert [b["id"] for b in lab["hardest"]] == expected
+    assert set(expected) <= set(result("models")["train_ids"])
 
 
 def test_fitted_tree_and_typescript():
@@ -98,7 +99,9 @@ def test_fitted_tree_and_typescript():
     estimator = DecisionTreeClassifier(max_depth=4, random_state=SEED).fit(
         train[MEASURES].to_numpy(), train.species
     )
-    assert tree_data(estimator) == result("tree")
+    tree = result("tree")
+    assert tree_data(estimator) == tree
+    assert {node["feature"] for node in tree["nodes"] if "feature" in node} == set(MEASURES)
     row = next(
         r for r in m["rows"] if r["model"] == "Decision tree" and r["features"] == "measurements"
     )

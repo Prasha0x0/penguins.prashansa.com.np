@@ -1,13 +1,8 @@
 import * as THREE from "three";
 import { penguin, type Measurements, type Species } from "./bird";
 
-export function mountSpecimen(canvas: HTMLCanvasElement) {
-  const renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: true,
-    alpha: true,
-    preserveDrawingBuffer: true,
-  });
+export function mountSpecimen(canvas: HTMLCanvasElement, context: WebGL2RenderingContext) {
+  const renderer = new THREE.WebGLRenderer({ canvas, context });
   renderer.setPixelRatio(Math.min(1.5, devicePixelRatio));
   const scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight(0xe6f2ff, 0xc6c3af, 1.7));

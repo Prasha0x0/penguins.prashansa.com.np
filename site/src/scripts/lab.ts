@@ -70,7 +70,7 @@ function update() {
     result.counts.map((n, i) => n + ' ' + display(tree.classes[i])).join(', ');
   document.getElementById('distance')!.textContent =
     (d > lab.distance.threshold
-      ? 'No bird in the data looks like this. '
+      ? 'This combination is farther from its nearest measured bird than is usual in this sample. '
       : 'Within the sample’s usual spacing. ') +
     'Nearest distance ' +
     d.toFixed(2) +
@@ -112,8 +112,17 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('.presets butt
   });
 async function mount() {
   try {
+    const context = canvas.getContext('webgl2', {
+      antialias: true,
+      alpha: true,
+      preserveDrawingBuffer: true,
+    });
+    if (!context || context.isContextLost()) {
+      showProfiles();
+      return;
+    }
     const { mountSpecimen } = await import('../scene/specimen');
-    illustration = mountSpecimen(canvas);
+    illustration = mountSpecimen(canvas, context);
     update();
     image.hidden = true;
   } catch {showProfiles();}
@@ -141,5 +150,34 @@ function restoreSelection() {
   if (saved) requestIllustration();
 }
 restoreSelection();
+
+const table = document.querySelector<HTMLDetailsElement>('#measurements-table')!;
+const tableBody = table.querySelector('tbody')!;
+function fillTable() {
+  if (!table.open || tableBody.hasChildNodes()) return;
+  const rows = document.createDocumentFragment();
+  for (const bird of lab.birds) {
+    const row = document.createElement('tr');
+    const id = document.createElement('th');
+    id.scope = 'row';
+    id.textContent = String(bird.id);
+    row.append(id);
+    for (const value of [display(bird.species), bird.bill_length_mm, bird.bill_depth_mm]) {
+      row.insertCell().textContent = String(value);
+    }
+    rows.append(row);
+  }
+  tableBody.append(rows);
+  table.querySelector<HTMLElement>('.table-wrap')!.hidden = false;
+}
+function openLinkedTable() {
+  if (location.hash !== '#' + table.id) return;
+  table.open = true;
+  fillTable();
+}
+table.addEventListener('toggle', fillTable);
+window.addEventListener('hashchange', openLinkedTable);
+openLinkedTable();
+
 // Browsers can restore native form values after dispatching pageshow.
 window.addEventListener('pageshow', () => setTimeout(restoreSelection, 0));

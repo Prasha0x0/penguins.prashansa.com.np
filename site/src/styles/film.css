@@ -103,6 +103,21 @@ body:has(#film) footer {
   min-width: 44px;
   color: inherit;
 }
+.transport [hidden] {
+  display: none;
+}
+.film-static {
+  margin: 0;
+}
+#film:not([data-playback-ready]) .transcript summary {
+  padding-inline: 0.75rem;
+  background: var(--overlay-ink);
+  color: var(--shade);
+  font-weight: 700;
+}
+#film:not([data-playback-ready]) .transcript summary:focus-visible {
+  outline-color: var(--overlay-ink);
+}
 .transport button {
   background: var(--overlay-ink);
   color: var(--shade);

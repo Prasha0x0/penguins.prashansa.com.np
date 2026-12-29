@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import config from '../../site.config.mjs';
 import SpecimenProfile from '../components/SpecimenProfile.astro';
 import {nearestBird} from '../neighbor';
 import {predictTree} from '../../../src/penguins/tree';
@@ -13,9 +14,9 @@ const start = meanPreset('Adelie');
 const {row: first, distance} = nearestBird(start);
 const initial = predictTree(tree, features.map(f => start[f]));
 ---
-<Base title="Build a bird"><article class="guide"><section class="spread lab"><header class="section-head"><p class="atlas-label">Measurement lab</p><h1>Build a bird</h1><p>Change a measurement and follow the questions the tree asks. The model uses shape alone. Plumage illustrates its prediction.</p></header>
-<noscript><p>Enable JavaScript to adjust the measurements. The story and paper include the fitted tree and species means.</p></noscript>
-<div class="lab-grid"><div class="preset-instruments"><fieldset disabled><legend>Start from a measured shape</legend><div class="presets">{species.map(s=><button type="button" data-mean={s}>Mean {display(s)}</button>)}{lab.hardest.map(b=><button type="button" data-row={b.id}>Bird {b.id}</button>)}</div></fieldset><small>Mean presets round each measurement to one decimal place. The numbered presets have the closest neighbours of another species.</small></div>
+<Base title="Build a bird"><article class="guide"><section class="spread lab"><header class="section-head"><p class="atlas-label">Measurement lab</p><h1>Build a bird</h1><p>Change a measurement and follow the questions the tree asks. The tree uses bill length, bill depth, flipper length and body mass. Plumage illustrates its prediction.</p></header>
+<noscript><p>Enable JavaScript to adjust the measurements. You can <a href="#fitted-tree">read the fitted tree below</a> and find the <a href={config.repo + '/blob/main/results/lab.json'}>species means in the lab data</a>.</p></noscript>
+<div class="lab-grid"><div class="preset-instruments"><fieldset disabled><legend>Start with a set of measurements</legend><div class="presets">{species.map(s=><button type="button" data-mean={s}>Mean {display(s)}</button>)}{lab.hardest.map(b=><button type="button" data-row={b.id}>Bird {b.id}</button>)}</div></fieldset><small>Mean presets round each measurement to one decimal place. The numbered presets have the closest neighbours of another species. These birds were in the training split. Choosing them as presets had no effect on the fit.</small></div>
 <div class="lab-specimens"><figure class="specimen"><div class="paired-stage">
 <img id="specimen-image" width="720" height="410" src="/birds/comparison.webp" alt="Mean Adélie illustration beside its nearest measured bird, at the same scale"/>
 <div id="specimen-profiles" hidden><svg class="profile-fallback" viewBox="0 0 480 190" role="img" aria-labelledby="profiles-title"><title id="profiles-title">Side profiles on a common scale</title>
@@ -29,5 +30,5 @@ const initial = predictTree(tree, features.map(f => start[f]));
   const node = tree.nodes[id], f = features[node.feature_index!];
   return <li>{label[f]} ≤ {Number(node.threshold!.toFixed(2))} {unit(f)}? <b>{node.left === initial.path[i + 1] ? 'Yes' : 'No'}</b></li>;
 })}</ol><p id="leaf" role="status">Leaf {initial.leaf} · {initial.counts.map((n, i) => n + ' ' + display(tree.classes[i])).join(', ')}</p></div></div>
-<TreePlate path={initial.path}/><details id="measurements-table"><summary>Measurement table for the cloud</summary><div class="table-wrap"><table><thead><tr><th>Bird</th><th>Species</th><th>Bill length (mm)</th><th>Bill depth (mm)</th></tr></thead><tbody>{lab.birds.map(b=><tr><th>{b.id}</th><td>{display(b.species)}</td><td>{b.bill_length_mm}</td><td>{b.bill_depth_mm}</td></tr>)}</tbody></table></div></details></div></section></article></Base>
+<div id="fitted-tree"><TreePlate path={initial.path}/></div><details id="measurements-table"><summary>Measurement table for the cloud</summary><noscript><p><a href={config.links.Data}>Open the source measurements</a>.</p></noscript><div class="table-wrap" hidden><table><thead><tr><th>Bird</th><th>Species</th><th>Bill length (mm)</th><th>Bill depth (mm)</th></tr></thead><tbody></tbody></table></div></details></div></section></article></Base>
 <script>import '../scripts/lab';</script>

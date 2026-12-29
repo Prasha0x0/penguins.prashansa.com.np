@@ -18,6 +18,8 @@ const stills = art.querySelector<HTMLElement>('.film-stills')!;
 const button = root.querySelector<HTMLButtonElement>('[data-play]')!;
 const range = root.querySelector<HTMLInputElement>('input')!;
 const label = root.querySelector('output')!;
+const scrub = root.querySelector<HTMLElement>('.scrub')!;
+const openingStill = root.querySelector<HTMLElement>('.film-static')!;
 const cues = [...root.querySelectorAll<HTMLElement>('.film-cue')];
 const { duration, chapters } = config.film;
 const parameter = new URLSearchParams(location.search).get('film');
@@ -259,6 +261,11 @@ function sync() {
     void build();
     return;
   }
+  if ((scene || fallback) && button.hidden) {
+    root.setAttribute('data-playback-ready', '');
+    openingStill.hidden = true;
+    scrub.hidden = button.hidden = button.disabled = range.disabled = false;
+  }
   if ((scene || fallback) && playing() && !raf) raf = requestAnimationFrame(animate);
   if (parameter !== null && (scene || fallback))
     window.__film = {
@@ -313,7 +320,7 @@ if (mast) {
 }
 button.addEventListener('click', toggle);
 document.addEventListener('keydown', (e) => {
-  if (!visible || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (button.hidden || !visible || e.ctrlKey || e.metaKey || e.altKey) return;
   const pageFocus = e.target === document.body || e.target === document.documentElement;
   if (!pageFocus && (!(e.target instanceof Element) || !root.contains(e.target))) return;
   if (
@@ -380,4 +387,3 @@ function afterLoad() {
 if (document.readyState === 'complete') afterLoad();
 else window.addEventListener('load', afterLoad, { once: true });
 sync();
-button.disabled = range.disabled = false;

@@ -81,7 +81,7 @@ The [bird records](results/lab.json) include local row IDs, species means, slide
 
 For the distance warning, I subtract the reference mean and divide by the reference standard deviation on each axis. I take the Euclidean distance to the nearest measured bird. A point beyond the 95th percentile of the birds’ own nearest-neighbour distances is unusually far away. Each bird is excluded from its own reference distance. This describes the sample and does not establish what shapes are biologically possible.
 
-For the three difficult presets, I chose the birds with the closest neighbour of another species in that same space. These presets illustrate overlap in measurements. They use the full dataset and do not enter model fitting. The [TypeScript prediction function](src/penguins/tree.ts) returns the path, leaf, species and counts. The parity test compares it with scikit-learn on 1,000 seeded slider settings.
+For the three difficult presets, I chose the birds with the closest neighbour of another species in that same space. All three birds were in the training split. I chose the presets from the full set of measured birds to illustrate overlap. That choice had no effect on which birds went into training or how the model was fitted. The [TypeScript prediction function](src/penguins/tree.ts) returns the path, leaf, species and counts. The parity test compares it with scikit-learn on 1,000 seeded slider settings.
 
 ## Data and licence
 

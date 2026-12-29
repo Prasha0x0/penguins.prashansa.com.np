@@ -23,19 +23,20 @@ const focus = (film as typeof film & { focus?: string }).focus ?? 'right';
       </div>)}
     </div>
     <div class="transport">
-      <button type="button" data-play disabled aria-label="Pause film">Pause</button>
-      <div class="scrub">
+      <p class="film-static">Opening still</p>
+      <button type="button" data-play hidden disabled aria-label="Play film">Play</button>
+      <div class="scrub" hidden>
         <label for="film-time">Film position</label><output for="film-time">{film.chapters[0].label}</output>
         <input type="range" id="film-time" disabled min="0" max={film.duration} step=".01" value="0" aria-valuetext={'0 seconds, '+film.chapters[0].label}/>
         <div class="marks" aria-hidden="true">{film.chapters.map(c=><span data-time={c.start}></span>)}</div>
       </div>
-      {config.pages.story && <a href="#story">Skip to the story</a>}
       <details class="transcript">
         <summary>Read the film</summary>
         <div class="reading" role="region" aria-label="Film transcript" tabindex="0">
           {film.chapters.map(c=><section><h2>{c.title}</h2><p>{c.detail} {c.reading}</p></section>)}
         </div>
       </details>
+      {config.pages.story && <a href="#story">Skip to the story</a>}
     </div>
   </div>
 </section>

@@ -23,7 +23,7 @@ def cluster_report(birds):
             {
                 "k": k,
                 "inertia": km.inertia_,
-                "silhouette": silhouette_score(x, km.labels_),
+                "silhouette": round(float(silhouette_score(x, km.labels_)), 12),
                 "stability_mean_ari": np.mean(scores),
                 "stability_range": [min(scores), max(scores)],
             }

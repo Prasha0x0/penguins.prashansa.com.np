@@ -120,13 +120,30 @@ await withBrowser(
     );
     await boxes.first().uncheck();
     assert.equal(await page.locator(".pooled").getAttribute("d"), "");
+    await page.getByText("Read the fitted values", { exact: true }).click();
+    await page.getByRole("link", { name: "Read the bird measurements" }).click();
+    await page.waitForURL("**/lab/#measurements-table");
+    const table = page.locator("#measurements-table");
+    await table.locator("table").waitFor();
+    assert.equal(await table.locator("tbody tr").count(), lab.birds.length);
+
     await page.goto(origin + "/lab/");
+    assert.equal(await table.locator("tbody tr").count(), 0);
+    await table.locator("summary").press("Enter");
+    await table.locator("tbody tr").last().waitFor();
+    assert.equal(await table.locator("tbody tr").count(), lab.birds.length);
+    await table.locator("summary").press("Enter");
+    await page.evaluate(() => { location.hash = "measurements-table"; });
+    await table.locator("table").waitFor();
+    assert.equal(await table.locator("tbody tr").count(), lab.birds.length);
     await page.locator('.instruments fieldset:not([disabled])').waitFor();
     await assertSelection(page, lab.features.map((f) => Number(lab.means.Adelie[f].toFixed(1))));
     await page.locator("[data-mean=Adelie]").click();
     await page.waitForFunction(
       () => document.querySelector("#specimen-image").hidden,
     );
+    assert.ok(await page.locator("#specimen").isVisible());
+    assert.ok(await page.locator("#specimen-profiles").isHidden());
     await page.locator(".compare-table summary").focus();
     await page.keyboard.press("Enter");
     for (const button of await page.locator(".presets button").all()) {
@@ -146,7 +163,7 @@ await withBrowser(
     assert.notEqual(await marker.getAttribute("cx"), before);
     assert.match(
       await page.locator("#distance").innerText(),
-      /No bird in the data/,
+      /This combination is farther from its nearest measured bird than is usual in this sample\./,
     );
     const noGL = await browser.newContext({
       viewport: { width: 320, height: 695 },
@@ -175,6 +192,10 @@ await withBrowser(
     await fallback.waitForFunction(
       () => Number(document.querySelector("#film-time").value) > 0,
     );
+    fallback.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    fallback.on("pageerror", (error) => errors.push(error.message));
     await fallback.goto(origin + "/lab/");
     await fallback.locator("[data-mean=Gentoo]").click();
     await fallback.locator("#specimen-profiles:not([hidden])").waitFor();
@@ -186,6 +207,12 @@ await withBrowser(
       await fallback.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
+    );
+    assert.ok(await fallback.getByText("Scroll sideways to follow the full tree.").isVisible());
+    await fallback.locator("#bill_length_mm").press("End");
+    assert.match(
+      await fallback.locator("#distance").innerText(),
+      /^This combination is farther from its nearest measured bird than is usual in this sample\./,
     );
     const maxima = lab.features.map((f) => lab.ranges[f][1]);
     for (const f of lab.features) {

@@ -209,6 +209,43 @@ td small,
   font-family: var(--display);
   font-size: 1.8rem;
 }
+.about {
+  max-width: 1180px;
+}
+.about-provenance {
+  display: grid;
+  grid-template-columns: minmax(0, 40rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+  margin-top: clamp(36px, 5vw, 64px);
+}
+.about-provenance h2 {
+  margin-top: 0;
+}
+.bill-plate {
+  margin: 0;
+  border-block: 3px double var(--line);
+  padding-block: 1rem;
+}
+.bill-plate svg {
+  display: block;
+  width: 100%;
+  fill: var(--ink);
+  font: 700 15px var(--font);
+}
+.bill-plate-head { fill: #263743; }
+.bill-plate-plumage, .bill-plate-eye-ring { fill: #e6e7da; }
+.bill-plate-bill { fill: light-dark(#b66a43, #e1a27a); }
+.bill-plate-seam, .bill-plate-guides {
+  fill: none;
+  stroke-width: 1.5;
+}
+.bill-plate-seam { stroke: #263743; }
+.bill-plate-guides { stroke: var(--ink); }
+@media (max-width: 850px) {
+  .about-provenance { grid-template-columns: minmax(0, 1fr); }
+  .bill-plate { max-width: 27rem; }
+}
 .lab-grid {
   align-items: start;
   grid-template-areas: "specimens presets" "specimens measurements";
@@ -349,6 +386,15 @@ td small,
   .paper p {
     max-width: none;
   }
+}
+.tree-scroll-hint {
+  display: none;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 0;
+}
+@media screen and (max-width: 930px) {
+  .tree-scroll-hint { display: block; }
 }
 .tree-scroll {
   overflow-x: auto;
