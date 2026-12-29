@@ -1,0 +1,4 @@
+---
+import {pair,display,sign,interval} from '../field';
+---
+<div class="table-wrap"><table><caption>Bill depth fitted to bill length. Intervals are from resampling whole birds.</caption><thead><tr>{['Birds','Count','Correlation (95% interval)','Slope, mm/mm (95% interval)'].map(s=><th scope="col">{s}</th>)}</tr></thead><tbody>{Object.entries({All:pair.pooled,...pair.species}).map(([s,f])=><tr><th scope="row">{display(s)}</th><td>{f.n}</td><td>{sign(f.r)} ({interval(f.r_ci95)})</td><td>{sign(f.slope)} ({interval(f.slope_ci95)})</td></tr>)}</tbody></table></div>

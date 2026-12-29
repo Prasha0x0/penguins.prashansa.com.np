@@ -1,0 +1,65 @@
+{
+  "rows": 344,
+  "measured": 342,
+  "excluded_ids": [
+    4,
+    340
+  ],
+  "missing_sex_measured": {
+    "NA": 8,
+    ".": 1
+  },
+  "differences_after_alignment": {
+    "species": 0,
+    "island": 0,
+    "bill_length_mm": 0,
+    "bill_depth_mm": 0,
+    "flipper_length_mm": 0,
+    "body_mass_g": 0,
+    "sex": 0
+  },
+  "species_order_input": [
+    "Adelie",
+    "Chinstrap",
+    "Gentoo"
+  ],
+  "species_order_reference": [
+    "Adelie",
+    "Gentoo",
+    "Chinstrap"
+  ],
+  "reference_only_columns": [
+    "year"
+  ],
+  "reference_years": [
+    2007,
+    2008,
+    2009
+  ],
+  "sha256": {
+    "palmerpenguins.csv": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93",
+    "penguins_size.csv": "aa728597b2228a2637e39c6f08e40a80971f4cdac7faf7bc21ff4481ee3e3ae9"
+  },
+  "species_counts": {
+    "Adelie": 151,
+    "Gentoo": 123,
+    "Chinstrap": 68
+  },
+  "island_counts": {
+    "Biscoe": {
+      "Adelie": 44,
+      "Chinstrap": 0,
+      "Gentoo": 123
+    },
+    "Dream": {
+      "Adelie": 56,
+      "Chinstrap": 68,
+      "Gentoo": 0
+    },
+    "Torgersen": {
+      "Adelie": 51,
+      "Chinstrap": 0,
+      "Gentoo": 0
+    }
+  }
+}

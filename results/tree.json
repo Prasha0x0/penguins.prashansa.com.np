@@ -1,0 +1,234 @@
+{
+  "features": [
+    "bill_length_mm",
+    "bill_depth_mm",
+    "flipper_length_mm",
+    "body_mass_g"
+  ],
+  "classes": [
+    "Adelie",
+    "Chinstrap",
+    "Gentoo"
+  ],
+  "nodes": [
+    {
+      "id": 0,
+      "counts": [
+        113,
+        51,
+        92
+      ],
+      "species": "Adelie",
+      "feature": "flipper_length_mm",
+      "feature_index": 2,
+      "threshold": 206.5,
+      "left": 1,
+      "right": 14
+    },
+    {
+      "id": 1,
+      "counts": [
+        111,
+        46,
+        1
+      ],
+      "species": "Adelie",
+      "feature": "bill_length_mm",
+      "feature_index": 0,
+      "threshold": 43.35000038146973,
+      "left": 2,
+      "right": 9
+    },
+    {
+      "id": 2,
+      "counts": [
+        107,
+        4,
+        0
+      ],
+      "species": "Adelie",
+      "feature": "bill_length_mm",
+      "feature_index": 0,
+      "threshold": 42.30000114440918,
+      "left": 3,
+      "right": 6
+    },
+    {
+      "id": 3,
+      "counts": [
+        102,
+        1,
+        0
+      ],
+      "species": "Adelie",
+      "feature": "bill_depth_mm",
+      "feature_index": 1,
+      "threshold": 16.65000057220459,
+      "left": 4,
+      "right": 5
+    },
+    {
+      "id": 4,
+      "counts": [
+        8,
+        1,
+        0
+      ],
+      "species": "Adelie"
+    },
+    {
+      "id": 5,
+      "counts": [
+        94,
+        0,
+        0
+      ],
+      "species": "Adelie"
+    },
+    {
+      "id": 6,
+      "counts": [
+        5,
+        3,
+        0
+      ],
+      "species": "Adelie",
+      "feature": "bill_depth_mm",
+      "feature_index": 1,
+      "threshold": 17.449999809265137,
+      "left": 7,
+      "right": 8
+    },
+    {
+      "id": 7,
+      "counts": [
+        0,
+        3,
+        0
+      ],
+      "species": "Chinstrap"
+    },
+    {
+      "id": 8,
+      "counts": [
+        5,
+        0,
+        0
+      ],
+      "species": "Adelie"
+    },
+    {
+      "id": 9,
+      "counts": [
+        4,
+        42,
+        1
+      ],
+      "species": "Chinstrap",
+      "feature": "body_mass_g",
+      "feature_index": 3,
+      "threshold": 4125.0,
+      "left": 10,
+      "right": 11
+    },
+    {
+      "id": 10,
+      "counts": [
+        0,
+        36,
+        0
+      ],
+      "species": "Chinstrap"
+    },
+    {
+      "id": 11,
+      "counts": [
+        4,
+        6,
+        1
+      ],
+      "species": "Chinstrap",
+      "feature": "bill_length_mm",
+      "feature_index": 0,
+      "threshold": 48.80000114440918,
+      "left": 12,
+      "right": 13
+    },
+    {
+      "id": 12,
+      "counts": [
+        4,
+        1,
+        1
+      ],
+      "species": "Adelie"
+    },
+    {
+      "id": 13,
+      "counts": [
+        0,
+        5,
+        0
+      ],
+      "species": "Chinstrap"
+    },
+    {
+      "id": 14,
+      "counts": [
+        2,
+        5,
+        91
+      ],
+      "species": "Gentoo",
+      "feature": "bill_depth_mm",
+      "feature_index": 1,
+      "threshold": 17.550000190734863,
+      "left": 15,
+      "right": 16
+    },
+    {
+      "id": 15,
+      "counts": [
+        0,
+        0,
+        91
+      ],
+      "species": "Gentoo"
+    },
+    {
+      "id": 16,
+      "counts": [
+        2,
+        5,
+        0
+      ],
+      "species": "Chinstrap",
+      "feature": "bill_depth_mm",
+      "feature_index": 1,
+      "threshold": 18.949999809265137,
+      "left": 17,
+      "right": 18
+    },
+    {
+      "id": 17,
+      "counts": [
+        2,
+        0,
+        0
+      ],
+      "species": "Adelie"
+    },
+    {
+      "id": 18,
+      "counts": [
+        0,
+        5,
+        0
+      ],
+      "species": "Chinstrap"
+    }
+  ],
+  "depth": 4,
+  "model": "Decision tree",
+  "feature_set": "measurements"
+}

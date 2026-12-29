@@ -1,0 +1,7 @@
+---
+import m from '../data/models.json';
+const groups=[...new Set(m.rows.map(r=>r.features))];
+---
+<div class="table-wrap" role="region" aria-labelledby="validation-caption" tabindex="0"><table><caption id="validation-caption">Mean validation accuracy and range of mistakes per repeat, out of {m.training_n} birds</caption>
+<thead><tr><th>Model</th>{groups.map(g=><th>{g==='full'?'Island and sex':g==='measurements'?'Measurements alone':'Sex, without island'}</th>)}</tr></thead>
+<tbody>{m.rows.filter(r=>r.features==='full').map(r=><tr><th scope="row">{r.model}</th>{groups.map(g=>{const v=m.rows.find(v=>v.model===r.model && v.features===g)!;return <td>{(100*v.cv_accuracy).toFixed(2)}%<small>{v.cv_errors_range.join(' to ')} mistakes</small></td>})}</tr>)}</tbody></table></div>

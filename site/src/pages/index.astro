@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Film from '../components/Film.astro';
+import TreePlate from '../components/TreePlate.astro';
+import Cloud from '../components/Cloud.astro';
+import Fits from '../components/Fits.astro';
+import Models from '../components/Models.astro';
+import Clusters from '../components/Clusters.astro';
+import lab from '../data/lab.json';
+import data from '../data/data.json';
+import m from '../data/models.json';
+import tree from '../data/tree.json';
+import c from '../data/clusters.json';
+import {display,species} from '../field';
+const tied=m.sex_audit.filter(r=>r.before.cv_correct===Math.max(...m.sex_audit.map(x=>x.before.cv_correct)));
+const test=m.rows[0];
+---
+<Base><Film/><article class="guide" id="story">
+<section class="spread"><div class="section-head"><p class="atlas-label">Field plate / Bill shape</p><h2>Across the sample, longer bills tend to be shallower</h2><p>I get a falling line when I put all {data.measured} measured birds together. Drag the control to give each species its own plot. Follow the slope of each line. You can also switch species on and off.</p></div><Cloud interactive/><details><summary>Read the fitted values</summary><Fits/><a href="/lab/#measurements-table">Read the bird measurements</a></details></section>
+<section class="spread"><div class="section-head"><p class="atlas-label">Species guide / Proportions</p><h2>What changes when we group by species?</h2><p>A Gentoo has a long, shallow bill compared with the average Adélie. Species shapes both measurements. Pool the birds and the difference between species outweighs the trend inside each one. Statisticians call this reversal Simpson’s paradox.</p></div>
+<div class="specimens">{species.map(s=><figure><img src={'/birds/'+s+'.webp'} loading="lazy" width="360" height="320" alt={'Side view of an illustrated '+display(s)+' penguin'}/><figcaption><strong>{display(s)}</strong>Mean flipper · {lab.means[s].flipper_length_mm.toFixed(1)} mm</figcaption><svg viewBox="0 0 240 18" role="img" aria-label={'Mean flipper length in millimetres for '+display(s)}><title>Flipper ruler</title><desc>Each small division is ten millimetres.</desc><path d={'M1 11h'+lab.means[s].flipper_length_mm} stroke="currentColor" stroke-width="4"/>{Array.from({length:Math.floor(lab.means[s].flipper_length_mm/10)+1},(_,i)=><path d={'M'+(1+i*10)+' 5v6'} stroke="currentColor"/>)}</svg></figure>)}</div>
+<p>Bill and flipper proportions use measured means. Body size follows mass. The plumage is an illustration.</p><aside><b>An invented example</b><p>Imagine a short, steep walking route and a long, flat one. On either route, walking farther takes longer. If the long walk is usually quicker than the climb, mixing the routes can make longer walks look faster.</p></aside></section>
+<section class="spread"><div class="section-head"><p class="atlas-label">Identification / Validation</p><h2>Can a machine tell them apart?</h2><p>I reconstructed the earlier comparison and found a tie. {tied.length} models each got {tied[0].before.cv_correct} of {m.training_n} birds right. I repeated {m.folds}-fold validation {m.repeats} times to see how much the score moved.</p></div><Models/>
+<p>With all inputs, each model identified {test.test_correct} of {m.test_n} held-out birds. The 95% Wilson interval is {(100*test.test_ci95[0]).toFixed(1)}% to {100*test.test_ci95[1]}%. A different colony could be harder.</p></section>
+<section class="spread"><div class="section-head"><p class="atlas-label">Identification / Decision tree</p><h2>The tree starts with flipper length</h2><p>Is the flipper at most {tree.nodes[0].threshold} mm long? If so, the next question is about bill length. Some birds need more questions. A path through this tree can be {tree.depth} decisions deep.</p><a class="action" href="/lab/">Build a bird and follow its path →</a></div><TreePlate/></section>
+<section class="spread pair-layout"><div><p class="atlas-label">Locality / Sampling</p><h2>Island is a shortcut</h2><p>Every measured Gentoo came from Biscoe. Every Chinstrap came from Dream. Both islands also had Adélie. A model can use where the researchers worked as a shortcut. Compare the columns above to see what happens when I remove island and then sex.</p></div><table><caption>Measured birds by island</caption><thead><tr><th>Island</th>{species.map(s=><th>{display(s)}</th>)}</tr></thead><tbody>{Object.entries(data.island_counts).map(([s,counts])=><tr><th scope="row">{s}</th>{species.map(k=><td>{counts[k]}</td>)}</tr>)}</tbody></table></section>
+<section class="spread pair-layout"><div><p class="atlas-label">Grouping / Without species labels</p><h2>And without names?</h2><p>I grouped birds by their measurements alone. Inertia measures the spread around group centres. It keeps falling as I add groups. Silhouette measures separation and favours {c.highest_silhouette_k} groups. Stability measures agreement after resampling and favours {c.highest_stability_k}.</p><p>With {Object.keys(c.k3.counts.Gentoo).length} groups, one contains all {data.species_counts.Gentoo} Gentoo and no other birds. Adélie and Chinstrap overlap in the other groups.</p><a href="/paper/">Read the methods and download the paper →</a></div><Clusters/></section></article></Base>

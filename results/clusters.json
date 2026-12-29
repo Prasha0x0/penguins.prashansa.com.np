@@ -1,0 +1,81 @@
+{
+  "metrics": [
+    {
+      "k": 2,
+      "inertia": 565.707645379629,
+      "silhouette": 0.5315403219473027,
+      "stability_mean_ari": 1.0,
+      "stability_range": [
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "k": 3,
+      "inertia": 379.39250275551746,
+      "silhouette": 0.4472192983966046,
+      "stability_mean_ari": 0.9619205436642171,
+      "stability_range": [
+        0.8638382669885752,
+        1.0
+      ]
+    },
+    {
+      "k": 4,
+      "inertia": 300.3995356267373,
+      "silhouette": 0.39958438732262563,
+      "stability_mean_ari": 0.8956554114405821,
+      "stability_range": [
+        0.5688075717222751,
+        1.0
+      ]
+    },
+    {
+      "k": 5,
+      "inertia": 232.604895419129,
+      "silhouette": 0.3788919458816451,
+      "stability_mean_ari": 0.9760968627503015,
+      "stability_range": [
+        0.9140864406616989,
+        1.0
+      ]
+    },
+    {
+      "k": 6,
+      "inertia": 204.3925995701032,
+      "silhouette": 0.36799641759983015,
+      "stability_mean_ari": 0.9451116441674946,
+      "stability_range": [
+        0.8388754109039586,
+        1.0
+      ]
+    }
+  ],
+  "k3": {
+    "ari": 0.7928369051321087,
+    "counts": {
+      "Adelie": {
+        "0": 24,
+        "1": 0,
+        "2": 127
+      },
+      "Chinstrap": {
+        "0": 63,
+        "1": 0,
+        "2": 5
+      },
+      "Gentoo": {
+        "0": 0,
+        "1": 123,
+        "2": 0
+      }
+    },
+    "gentoo_cluster": 1,
+    "gentoo_outside": 0,
+    "other_inside": 0
+  },
+  "subsample_fraction": 0.8,
+  "subsamples": 30,
+  "highest_silhouette_k": 2,
+  "highest_stability_k": 2
+}

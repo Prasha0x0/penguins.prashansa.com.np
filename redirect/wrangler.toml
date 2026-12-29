@@ -1,0 +1,6 @@
+name = "penguin-prashansa-com-np"
+main = "src/index.mjs"
+compatibility_date = "2026-12-10"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "penguin.prashansa.com.np", custom_domain = true }]

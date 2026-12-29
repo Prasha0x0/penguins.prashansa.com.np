@@ -1,0 +1,4 @@
+---
+import c from '../data/clusters.json';
+---
+<div class="table-wrap"><table><caption>Group separation and stability on resampled birds</caption><thead><tr>{['Groups','Inertia','Silhouette','Stability'].map(s=><th>{s}</th>)}</tr></thead><tbody>{c.metrics.map(r=><tr><th scope="row">{r.k}</th><td>{r.inertia.toFixed(1)}</td><td>{r.silhouette.toFixed(3)}</td><td>{r.stability_mean_ari.toFixed(3)}</td></tr>)}</tbody></table></div>

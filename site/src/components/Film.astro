@@ -1,0 +1,42 @@
+---
+import {existsSync} from 'node:fs';
+import config from '../../site.config.mjs';
+import '../styles/film.css';
+const { film } = config;
+const portraits = film.chapters.filter(c => existsSync('public/film/'+c.id+'-portrait.webp')).map(c=>c.id);
+const focus = (film as typeof film & { focus?: string }).focus ?? 'right';
+---
+<section id="film" aria-labelledby="film-title" tabindex="0" data-focus={focus}>
+  <div class="film-screen">
+    <div class="film-art" aria-hidden="true">
+      <picture class="film-poster">
+        <source media="(max-aspect-ratio: 5/6)" srcset="/film/tall.webp"/>
+        <img src="/film/wide.webp" width="1440" height="900" alt="" fetchpriority="high"/>
+      </picture>
+      <div class="film-stills" data-portraits={portraits.join(' ')}></div>
+    </div>
+    <div class="film-copy">
+      <p class="atlas-label">Palmer Archipelago · Field notes</p><h1 id="film-title">The line that turns around</h1>
+      {film.chapters.map((chapter,i)=><div class="film-cue" hidden={i!==0}>
+        <h2>{chapter.title}</h2>{chapter.detail && <p>{chapter.detail}</p>}
+        {i===3 && <p class="film-key"><span>● Adélie</span><span>▲ Chinstrap</span><span>■ Gentoo</span></p>}
+      </div>)}
+    </div>
+    <div class="transport">
+      <button type="button" data-play disabled aria-label="Pause film">Pause</button>
+      <div class="scrub">
+        <label for="film-time">Film position</label><output for="film-time">{film.chapters[0].label}</output>
+        <input type="range" id="film-time" disabled min="0" max={film.duration} step=".01" value="0" aria-valuetext={'0 seconds, '+film.chapters[0].label}/>
+        <div class="marks" aria-hidden="true">{film.chapters.map(c=><span data-time={c.start}></span>)}</div>
+      </div>
+      {config.pages.story && <a href="#story">Skip to the story</a>}
+      <details class="transcript">
+        <summary>Read the film</summary>
+        <div class="reading" role="region" aria-label="Film transcript" tabindex="0">
+          {film.chapters.map(c=><section><h2>{c.title}</h2><p>{c.detail} {c.reading}</p></section>)}
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+<script>import '../scripts/film';</script>

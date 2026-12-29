@@ -1,0 +1,10 @@
+---
+import {pair,display} from '../field';
+const rows=Object.entries({All:pair.pooled,...pair.species});
+const lo=Math.min(...rows.map(([,f])=>f.slope_ci95[0])),hi=Math.max(...rows.map(([,f])=>f.slope_ci95[1]));
+const x=(v:number)=>125+400*(v-lo)/(hi-lo);
+---
+<figure class="slope-plate"><svg viewBox="0 0 555 117" role="img" aria-labelledby="slopes-title slopes-desc"><title id="slopes-title">Change in bill depth per millimetre of bill length</title><desc id="slopes-desc">The pooled slope and its interval are left of zero. Every species slope and interval is right of zero.</desc>
+<line x1={x(0)} x2={x(0)} y1="8" y2="103" stroke="currentColor" stroke-dasharray="2 3"/><text x={x(0)} y="115" text-anchor="middle">0</text>
+{rows.map(([s,f],i)=><g transform={'translate(0 '+(i*24+18)+')'} class={s}><text x="4" y="4">{display(s)}</text><line x1={x(f.slope_ci95[0])} x2={x(f.slope_ci95[1])} y1="0" y2="0" stroke="currentColor" stroke-width="3"/><circle cx={x(f.slope)} cy="0" r="5" fill="currentColor"/></g>)}
+</svg><figcaption>Estimated slopes in millimetres per millimetre. Each bar shows the 95% interval.</figcaption></figure>

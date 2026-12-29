@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Slopes from '../components/Slopes.astro';
+import Fits from '../components/Fits.astro';
+import Models from '../components/Models.astro';
+import Clusters from '../components/Clusters.astro';
+import simpson from '../data/simpson.json';
+import data from '../data/data.json';
+import m from '../data/models.json';
+import c from '../data/clusters.json';
+import {features,label,display} from '../field';
+const hold=m.rows[0],miss=Object.values(data.missing_sex_measured).reduce((a,b)=>a+b);
+---
+<Base title="Field paper"><article class="paper spread"><header><p class="atlas-label">Research note · Prashansa Tuladhar</p><h1>The line that turns around</h1><p class="intro">Bill shape and species among Palmer penguins</p><a class="action screen-only" href="/paper/penguins.pdf" download>Download the paper (PDF) ↓</a></header>
+<section><h2>One sample, two questions</h2><p>I fitted a straight line to bill depth against bill length, first for the whole sample and then within each species. Gentoo have relatively long, shallow bills. The difference between the species means is large enough to reverse the direction of the pooled line.</p><Slopes/><Fits/>
+<p>I calculated Pearson’s correlation, a measure of linear association, and fitted the line by least squares. For each interval I sampled whole birds with replacement {simpson.bootstrap_draws.toLocaleString('en-US')} times and took the middle 95% of the estimates. This treats the birds as independent.</p>
+<table><caption>Direction of pooled and species slopes for every pair</caption><thead><tr><th>Horizontal axis</th><th>Vertical axis</th><th>All species reverse?</th></tr></thead><tbody>{simpson.pairs.map(p=><tr><td>{label[p.x as typeof features[number]]}</td><td>{label[p.y as typeof features[number]]}</td><td>{p.turns_around?'Yes':'No'}</td></tr>)}</tbody></table></section>
+<section class="print-part"><h2>What a score measures</h2><p>I excluded {data.excluded_ids.length} rows without measurements and kept {miss} missing sex values as unknown. Guessing sex from body mass and the species label gave an input access to the answer. In my reconstruction of the earlier inputs and comparison, fixing the leak changed the number correct by {m.sex_audit[0].cv_change_birds} birds for each model on the validation folds and by {m.sex_audit[0].after.test_correct - m.sex_audit[0].before.test_correct} on the holdout.</p>
+<p>I set aside {m.test_n} birds and used {m.training_n} for {m.repeats} repeats of stratified {m.folds}-fold validation. Each fold preserved the species proportions as closely as possible. All models saw the same folds. I fitted preprocessing on the training fold.</p><Models/>
+<p>The reconstructed scores included a tie. The full-input fits identified {hold.test_correct} of {m.test_n} held-out birds correctly. The 95% Wilson interval runs from {(100*hold.test_ci95[0]).toFixed(1)}% to {100*hold.test_ci95[1]}%. Repeated folds reuse the same birds. The island restriction limits comparisons with other colonies.</p></section>
+<section class="print-part"><h2>Groups without labels</h2><p>I fitted k-means on standardized measurements. Lower inertia means birds lie closer to their group centres. Silhouette compares separation between groups with distances within a group. To check stability I refitted on {c.subsamples} subsets containing {100*c.subsample_fraction}% of the birds.</p><Clusters/>
+<p>Silhouette and stability favour {c.highest_stability_k} groups here. For three groups, the adjusted Rand index against species is {c.k3.ari.toFixed(3)}. This measures agreement after accounting for chance.</p><table><caption>Recorded species in each fitted group</caption><thead><tr><th>Species</th>{Object.keys(c.k3.counts.Gentoo).map(k=><th>Group {k}</th>)}</tr></thead><tbody>{Object.entries(c.k3.counts).map(([s,row])=><tr><th>{display(s)}</th>{Object.values(row).map(n=><td>{n}</td>)}</tr>)}</tbody></table>
+<h2>Sources</h2><p>Field observations by Gorman, Williams and Fraser, <a href="https://doi.org/10.1371/journal.pone.0090081">PLOS ONE</a>. Package data by Horst, Hill and Gorman, <a href="https://doi.org/10.5281/zenodo.3960218">palmerpenguins</a>. Data are CC0. The <a href="/about/">data notes</a> describe the comparison.</p></section></article></Base>

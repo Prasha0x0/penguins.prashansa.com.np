@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import SpecimenProfile from '../components/SpecimenProfile.astro';
+import {nearestBird} from '../neighbor';
+import {predictTree} from '../../../src/penguins/tree';
+import tree from '../data/tree.json';
+import type {Species} from '../scene/bird';
+import TreePlate from '../components/TreePlate.astro';
+import Cloud from '../components/Cloud.astro';
+import lab from '../data/lab.json';
+import {features,species,label,unit,display,meanPreset,measurementStep} from '../field';
+const start = meanPreset('Adelie');
+const {row: first, distance} = nearestBird(start);
+const initial = predictTree(tree, features.map(f => start[f]));
+---
+<Base title="Build a bird"><article class="guide"><section class="spread lab"><header class="section-head"><p class="atlas-label">Measurement lab</p><h1>Build a bird</h1><p>Change a measurement and follow the questions the tree asks. The model uses shape alone. Plumage illustrates its prediction.</p></header>
+<noscript><p>Enable JavaScript to adjust the measurements. The story and paper include the fitted tree and species means.</p></noscript>
+<div class="lab-grid"><div class="preset-instruments"><fieldset disabled><legend>Start from a measured shape</legend><div class="presets">{species.map(s=><button type="button" data-mean={s}>Mean {display(s)}</button>)}{lab.hardest.map(b=><button type="button" data-row={b.id}>Bird {b.id}</button>)}</div></fieldset><small>Mean presets round each measurement to one decimal place. The numbered presets have the closest neighbours of another species.</small></div>
+<div class="lab-specimens"><figure class="specimen"><div class="paired-stage">
+<img id="specimen-image" width="720" height="410" src="/birds/comparison.webp" alt="Mean Adélie illustration beside its nearest measured bird, at the same scale"/>
+<div id="specimen-profiles" hidden><svg class="profile-fallback" viewBox="0 0 480 190" role="img" aria-labelledby="profiles-title"><title id="profiles-title">Side profiles on a common scale</title>
+<SpecimenProfile side="left" values={start} kind={initial.species as Species}/><SpecimenProfile side="right" values={first} kind={first.species as Species}/></svg></div>
+<canvas id="specimen" aria-label="Your bird on the left and its closest measured neighbour on the right, shown at the same scale"></canvas></div>
+<figcaption><span><b>Your bird</b><span id="specimen-caption">Mean Adélie measurements · predicted {display(initial.species)}</span></span><span><b>Closest real bird</b><span id="reference-caption">Bird {first.id} · recorded {display(first.species)}</span></span></figcaption></figure>
+<details class="compare-table"><summary>Compare the measurements</summary><table><thead><tr><th>Measurement</th><th>Your bird</th><th id="reference-id">Bird {first.id}</th></tr></thead><tbody>{features.map(f=><tr><th scope="row">{label[f]} ({unit(f)})</th><td data-your={f}>{start[f].toFixed(1)}</td><td data-reference={f}>{first[f]}</td></tr>)}</tbody></table></details></div>
+<div class="instruments"><fieldset disabled><legend>Measurements</legend>{features.map(f=><label class="slider" for={f}>{label[f]} <output for={f} id={'value-'+f}>{start[f].toFixed(1)} {unit(f)}</output><input id={f} type="range" min={lab.ranges[f][0]} max={lab.ranges[f][1]} step={measurementStep} value={start[f]}/></label>)}</fieldset></div></div>
+<div class="lab-evidence"><div class="pair-layout"><div><p class="atlas-label">Position in the sample</p><h2>Your bill in the cloud</h2><p id="distance" role="status">Within the sample’s usual spacing. Nearest distance {distance.toFixed(2)} in standardized measurements. Warning threshold {lab.distance.threshold.toFixed(2)}.</p><details><summary>How I measure distance</summary><p>I divide differences on each measurement by its standard deviation so mass and bill depth can share one scale. I find the closest real bird in that space. The warning starts above the {lab.distance.quantile*100}th percentile of observed nearest-neighbour distances.</p></details><Cloud marker/></div>
+<div><p class="atlas-label">Decision path</p><h2 id="prediction">{display(initial.species)}</h2><p>Each highlighted answer selects the next branch. The final counts are training birds in the same leaf.</p><ol id="path">{initial.path.slice(0, -1).map((id, i) => {
+  const node = tree.nodes[id], f = features[node.feature_index!];
+  return <li>{label[f]} ≤ {Number(node.threshold!.toFixed(2))} {unit(f)}? <b>{node.left === initial.path[i + 1] ? 'Yes' : 'No'}</b></li>;
+})}</ol><p id="leaf" role="status">Leaf {initial.leaf} · {initial.counts.map((n, i) => n + ' ' + display(tree.classes[i])).join(', ')}</p></div></div>
+<TreePlate path={initial.path}/><details id="measurements-table"><summary>Measurement table for the cloud</summary><div class="table-wrap"><table><thead><tr><th>Bird</th><th>Species</th><th>Bill length (mm)</th><th>Bill depth (mm)</th></tr></thead><tbody>{lab.birds.map(b=><tr><th>{b.id}</th><td>{display(b.species)}</td><td>{b.bill_length_mm}</td><td>{b.bill_depth_mm}</td></tr>)}</tbody></table></div></details></div></section></article></Base>
+<script>import '../scripts/lab';</script>

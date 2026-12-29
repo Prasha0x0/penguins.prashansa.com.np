@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite this analysis and the data sources listed in data/README.md."
+title: "Palmer penguins: The line that turns around"
+authors:
+  - family-names: Tuladhar
+    given-names: Prashansa
+license: MIT
+repository-code: "https://github.com/Prasha0x0/penguins.prashansa.com.np"

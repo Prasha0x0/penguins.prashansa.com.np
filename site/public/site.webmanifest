@@ -1,0 +1,15 @@
+{
+  "name": "Palmer field guide",
+  "short_name": "Palmer field guide",
+  "description": "Trace a falling line through Palmer penguin measurements, then follow each species to see the line rise.",
+  "start_url": "/",
+  "display": "browser",
+  "theme_color": "#f6f5ee",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
