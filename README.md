@@ -2,7 +2,7 @@
 
 # The line that turns around
 
-[Live site](https://penguins.prashansa.com.np) · [WIA hub](https://wia.prashansa.com.np) · [Portfolio](https://prashansa.com.np)
+[Live site](https://penguins.prashansa.com.np) · [WIA](https://wia.prashansa.com.np) · [Portfolio](https://prashansa.com.np)
 
 Across 342 measured Palmer penguins, longer bills tend to be shallower. Within each species, longer bills tend to be deeper. I get both answers from the same birds. The Gentoo have relatively long, shallow bills. Pooling the species mixes those differences in average shape with the variation among birds of the same species. This reversal is an example of Simpson’s paradox. [Measurements](results/lab.json) · [Fitted lines](results/simpson.json)
 
