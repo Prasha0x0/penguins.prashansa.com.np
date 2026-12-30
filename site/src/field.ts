@@ -23,6 +23,11 @@ export const label = {
 export const unit = (f: Feature) => (f === 'body_mass_g' ? 'g' : 'mm');
 export const display = (s: string) => (s === 'Adelie' ? 'Adélie' : s);
 export const sign = (v: number) => v.toFixed(3).replace('-', '−');
+export function slopeDirection(slope: number) {
+  if (slope > 0) return 'rises';
+  if (slope < 0) return 'falls';
+  return 'is flat';
+}
 export const interval = (v: number[]) => v.map(sign).join(' to ');
 export const pair = simpson.pairs.find((p) => p.x === 'bill_length_mm' && p.y === 'bill_depth_mm')!;
 export const [xMin, xMax] = lab.ranges.bill_length_mm;

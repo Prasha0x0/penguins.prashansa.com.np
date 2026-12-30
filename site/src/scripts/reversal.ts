@@ -1,9 +1,20 @@
-import { px, py, species, pair, display, sign, fitPath } from "../field";
+import { px, py, species, pair, display, sign, fitPath, slopeDirection } from "../field";
 
-function slopeDirection(slope: number) {
-  if (slope > 0) return "rises";
-  if (slope < 0) return "falls";
-  return "is flat";
+// Name the birds in the picture and say which way the fitted lines go.
+function describeView(shown: typeof species, separate: boolean, pooledDirection: string) {
+  if (!shown.length) return "No birds selected";
+  const all = shown.length === species.length;
+  const names = shown.map(display).join(" and ");
+  if (!separate || shown.length === 1) {
+    const direction = separate ? slopeDirection(pair.species[shown[0]].slope) : pooledDirection;
+    const birds = all ? "All birds together" : names + (shown.length === 1 ? " only" : " together");
+    return `${birds}, the line ${direction}`;
+  }
+  const directions = shown.map((s) => slopeDirection(pair.species[s].slope));
+  const lines = directions.every((d) => d === directions[0])
+    ? "each line " + directions[0]
+    : shown.map((s, i) => `the ${display(s)} line ${directions[i]}`).join(", ");
+  return `${all ? "Three species" : names} apart, ${lines}`;
 }
 
 const cloud = document.querySelector<HTMLElement>(".cloud:has(.reversal)");
@@ -43,6 +54,7 @@ function mount(cloud: HTMLElement) {
 
   let mobile = cloud.clientWidth < 550;
   let previousView: boolean | undefined;
+  let view = "";
   let animations: Animation[] = [];
 
   function render() {
@@ -139,6 +151,7 @@ function mount(cloud: HTMLElement) {
       : "The dashed line " + pooledDirection + ".";
     const accessibleText = ["Bill length runs across. Bill depth runs up.", note, directions, summary]
       .filter(Boolean).join(" ");
+    view = describeView(included.map(({s}) => s), separate, pooledDirection);
     if (description.textContent !== accessibleText) description.textContent = accessibleText;
     if (caption.textContent !== note) caption.textContent = note;
     if (status.textContent !== summary) status.textContent = summary;
@@ -149,15 +162,18 @@ function mount(cloud: HTMLElement) {
         dots.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 240, easing: "ease-out" }));
     }
     previousView = separate;
+    updateValueText();
+  }
+
+  function updateValueText() {
+    const value = slider.valueAsNumber;
+    slider.setAttribute("aria-valuetext",
+      value === 0 || value === 100 ? view : `${value} percent. ${view}`);
   }
 
   function updateSlider() {
-    const value = slider.valueAsNumber;
-    const separate = value >= 50;
-    const view = separate ? "Separate species fits" : "One pooled fit";
-    slider.setAttribute("aria-valuetext",
-      value === 0 || value === 100 ? view : `${value} percent. ${view}`);
-    if (separate !== previousView) render();
+    if (slider.valueAsNumber >= 50 !== previousView) render();
+    else updateValueText();
   }
 
   slider.addEventListener("input", updateSlider);

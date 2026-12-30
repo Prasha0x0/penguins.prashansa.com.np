@@ -1,6 +1,6 @@
 ---
 import lab from '../data/lab.json';
-import {species,display,px,py,fitPath,pair,xMin,xMax,yMin,yMax,sign,meanPreset} from '../field';
+import {species,display,px,py,fitPath,pair,xMin,xMax,yMin,yMax,sign,meanPreset,slopeDirection} from '../field';
 const {interactive=false,marker=false}=Astro.props;
 const start = meanPreset('Adelie');
 const histogram=(key:'bill_depth_mm'|'bill_length_mm',lo:number,hi:number)=>Array.from({length:16},(_,i)=>lab.birds.filter(b=>Math.min(15,Math.floor(16*(b[key]-lo)/(hi-lo)))===i).length);
@@ -8,7 +8,7 @@ const hx=histogram('bill_length_mm',xMin,xMax),hy=histogram('bill_depth_mm',yMin
 ---
 <figure class="cloud">
 {interactive && <div class="reversal" hidden><label for="grouping">Group the birds by species</label>
-<div class="reversal-scale"><span>One colony</span><input type="range" id="grouping" min="0" max="100" value="0" step="1" aria-describedby="grouping-hint" aria-valuetext="One pooled fit"/><span>Separate species</span></div><p id="grouping-hint">The separate plots appear halfway across. Use the species filters to choose which birds to show.</p></div>}
+<div class="reversal-scale"><span>One colony</span><input type="range" id="grouping" min="0" max="100" value="0" step="1" aria-describedby="grouping-hint" aria-valuetext={'All birds together, the line '+slopeDirection(pair.pooled.slope)}/><span>Separate species</span></div><p id="grouping-hint">The separate plots appear halfway across. Use the species filters to choose which birds to show.</p></div>}
 {interactive && <fieldset class="filters" hidden disabled><legend>Show species</legend>{species.map((s,i)=><label><input type="checkbox" value={s} checked/> <span class={s}>{['●','▲','■'][i]}</span> {display(s)}</label>)}</fieldset>}
 <svg class="scatter" viewBox="0 0 600 316" role="img" aria-labelledby="scatter-title" aria-describedby="scatter-desc">
 <title id="scatter-title">Bill length against bill depth</title><desc id="scatter-desc">Bill length runs across. Bill depth runs up. Each mark is one measured bird. The dashed line falls when all birds are fitted together. The coloured lines rise for each species. Margin bars count all birds.</desc>

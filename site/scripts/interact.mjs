@@ -38,15 +38,22 @@ async function assertSelection(page, values) {
   return expected.species;
 }
 
+const turn = (slope) => slope > 0 ? "rises" : slope < 0 ? "falls" : "is flat";
+const togetherText = "All birds together, the line " + turn(fits.pooled.slope);
+const speciesTurns = new Set(Object.values(fits.species).map((fit) => turn(fit.slope)));
+assert.equal(speciesTurns.size, 1, "The species lines must share one direction");
+const apartText = "Three species apart, each line " + [...speciesTurns][0];
+
 async function assertReversal(page) {
   const slider = page.locator("#grouping");
   await page.locator(".cloud").scrollIntoViewIfNeeded();
   await slider.waitFor();
+  assert.equal(await slider.getAttribute("aria-valuetext"), togetherText);
   await slider.focus();
   await page.keyboard.press("Home");
   for (let i = 0; i < 3; i++) await page.keyboard.press("PageUp");
   assert.equal(await slider.inputValue(), "30");
-  assert.equal(await slider.getAttribute("aria-valuetext"), "30 percent. One pooled fit");
+  assert.equal(await slider.getAttribute("aria-valuetext"), "30 percent. " + togetherText);
   assert.ok(await page.locator("[data-axes]").isVisible());
   assert.ok(await page.locator(".pooled").isVisible());
 
@@ -67,6 +74,7 @@ async function assertReversal(page) {
         description: svg.querySelector("desc").textContent,
         status: document.querySelector("#fit-status").textContent,
         point: svg.querySelector(".dot").getAttribute("transform"),
+        valueText: input.getAttribute("aria-valuetext"),
       };
     });
   });
@@ -78,6 +86,8 @@ async function assertReversal(page) {
   for (const [value, state] of snapshots.entries()) {
     const separate = value >= 50;
     assert.equal(state.pooledAxes, !separate, String(value));
+    assert.equal(state.valueText, (value % 100 ? value + " percent. " : "") +
+      (separate ? apartText : togetherText));
     assert.equal(state.pooledLine, !separate, String(value));
     assert.equal(state.panels, separate ? 3 : 0, String(value));
     assert.equal(state.speciesLines, separate ? 3 : 0, String(value));
@@ -89,7 +99,7 @@ async function assertReversal(page) {
   }
 
   await slider.press("End");
-  assert.equal(await slider.getAttribute("aria-valuetext"), "Separate species fits");
+  assert.equal(await slider.getAttribute("aria-valuetext"), apartText);
   for (const facet of await page.locator("[data-facet]").all()) {
     const name = await facet.getAttribute("data-facet");
     const group = page.locator('[data-group="' + name + '"]');
@@ -173,17 +183,21 @@ await withBrowser(
     );
     await live.close();
     const boxes = page.locator(".filters input");
+    const adelieText = "Adélie only, the line " + turn(fits.species.Adelie.slope);
     await boxes.nth(1).uncheck();
     await boxes.nth(2).uncheck();
+    assert.equal(await slider.getAttribute("aria-valuetext"), adelieText);
     assert.match(
       await page.locator("#fit-status").innerText(),
       new RegExp(fits.species.Adelie.r.toFixed(3)),
     );
     await slider.press("End");
     assert.equal(await page.locator("#fit-status").innerText(), "Adélie " + fits.species.Adelie.r.toFixed(3));
+    assert.equal(await slider.getAttribute("aria-valuetext"), adelieText);
     assert.ok(await page.locator('[data-facet="Gentoo"]').isHidden());
     assert.doesNotMatch(await page.locator("#scatter-desc").textContent(), /Gentoo/);
     await boxes.first().uncheck();
+    assert.equal(await slider.getAttribute("aria-valuetext"), "No birds selected");
     assert.ok(await page.locator(".pooled").isHidden());
     assert.ok(await page.locator("[data-axes]").isVisible());
     assert.match(await page.locator("#scatter-desc").textContent(), /No birds are selected/);
@@ -194,6 +208,11 @@ await withBrowser(
     await table.locator("table").waitFor();
     assert.equal(await table.locator("tbody tr").count(), lab.birds.length);
 
+    const labSource = await (await fetch(origin + "/lab/")).text();
+    for (const f of lab.features) {
+      const start = lab.means.Adelie[f].toFixed(1) + (f === "body_mass_g" ? " g" : " mm");
+      assert.match(labSource, new RegExp(`<input id="${f}"[^>]*aria-valuetext="${start}"`), f);
+    }
     await page.goto(origin + "/lab/");
     assert.equal(await table.locator("tbody tr").count(), 0);
     await table.locator("summary").press("Enter");
